@@ -2,10 +2,12 @@ package plmux;
 
 import org.deepsymmetry.beatlink.*;
 import org.deepsymmetry.beatlink.data.*;
+import org.deepsymmetry.beatlink.dbserver.ConnectionManager;
 import org.deepsymmetry.cratedigger.pdb.RekordboxAnlz;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.InetAddress;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.BooleanSupplier;
@@ -63,6 +65,7 @@ public final class BeatLinkService implements PlayerSource {
     private final List<Consumer<BeatEvent>> beatListeners = new CopyOnWriteArrayList<>();
     private final List<Consumer<StatusEvent>> statusListeners = new CopyOnWriteArrayList<>();
     private volatile Long xdjAzNotLinkSince = null;
+    private final DbServerPortRetry<InetAddress> portRetry = new DbServerPortRetry<>();  // supervise のスレッドだけが使う
 
     public BeatLinkService(Config config) {
         this.config = config;
@@ -164,6 +167,7 @@ public final class BeatLinkService implements PlayerSource {
             startIfNeeded(beatGridFinder::isRunning, beatGridFinder::start, "BeatGridFinder");
             startIfNeeded(waveformFinder::isRunning, waveformFinder::start, "WaveformFinder");
             startIfNeeded(analysisTagFinder::isRunning, analysisTagFinder::start, "AnalysisTagFinder");
+            retryDbServerPorts();
             updateXdjAzMode();
             fireChange();
         } catch (Exception e) {
@@ -182,6 +186,31 @@ public final class BeatLinkService implements PlayerSource {
                 log.warn("Unable to start {}", name, e);
             }
         }
+    }
+
+    /** dbserver のポートが使えない機器に、beat-link からもう一度問い合わせさせる。 */
+    private void retryDbServerPorts() {
+        ConnectionManager connections = ConnectionManager.getInstance();
+        if (!connections.isRunning()) return;
+        Map<InetAddress, DeviceAnnouncement> pending = new HashMap<>();
+        for (DeviceAnnouncement device : deviceFinder.getCurrentDevices()) {
+            int port = connections.getPlayerDBServerPort(device.getDeviceNumber());
+            if (DbServerPortRetry.needsRetry(device.getDeviceName().equals("rekordbox"), port)) {
+                pending.put(device.getAddress(), device);
+            }
+        }
+        for (InetAddress address : portRetry.due(pending.keySet(), System.nanoTime() / 1_000_000)) {
+            DeviceAnnouncement device = pending.get(address);
+            log.info("Asking {} #{} for its dbserver port again", device.getDeviceName(), device.getDeviceNumber());
+            // 問い合わせだけをやり直す API はないので、ConnectionManager にだけ機器の発見を伝え直す
+            for (DeviceAnnouncementListener listener : deviceFinder.getDeviceAnnouncementListeners()) {
+                if (isConnectionManagerListener(listener)) listener.deviceFound(device);
+            }
+        }
+    }
+
+    static boolean isConnectionManagerListener(DeviceAnnouncementListener listener) {
+        return listener.getClass().getEnclosingClass() == ConnectionManager.class;
     }
 
     private void updateXdjAzMode() {
