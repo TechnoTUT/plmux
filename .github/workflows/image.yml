@@ -11,7 +11,18 @@ permissions:
   packages: write
 
 jobs:
+  # 公開版のイメージは、テストが通ったときだけ push する。
+  # main と pull request では ci.yml が同じ ref で別に動くので、呼ばない (concurrency で互いに取り消してしまう)。
+  test:
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: test
+    # main と pull request では test を飛ばすので、skipped でも進める
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
