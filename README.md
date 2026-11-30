@@ -13,14 +13,14 @@ Built primarily for the **Pioneer DJ XDJ-AZ**.
 ## Layout
 
 ```
-vendor/beat-link/     git submodule (main)  Pro DJ Link library
+vendor/beat-link/     git submodule (plmux branch of TechnoTUT/beat-link)  Pro DJ Link library
 vendor/crate-digger/  git submodule (main)  rekordbox database parser used by beat-link
 server/               Java 21 + Javalin     REST API + WebSocket, serves the built web GUI
 web/                  Vue 3 + Vite + TS     Web GUI (Tailwind CSS, styled after TechnoTUT/moip-toolkit)
 deploy/k8s/           Reference manifests   (production manifests live in TechnoTUT/Infra)
 ```
 
-We track beat-link **main** rather than the 8.0.0 release, because XDJ-AZ support (Pro DJ Link mode detection,
+We track beat-link **main** (with a few changes, see [Updating beat-link](#updating-beat-link)) rather than the 8.0.0 release, because XDJ-AZ support (Pro DJ Link mode detection,
 Device Library Plus, Beatport streaming slots, …) has not been released yet. crate-digger is only available as a
 SNAPSHOT on main, so it is built from a submodule too instead of being pulled from a snapshot repository.
 
@@ -250,8 +250,12 @@ git push origin v0.1.0
 
 ## Updating beat-link
 
+beat-link is built from the `plmux` branch of [TechnoTUT/beat-link](https://github.com/TechnoTUT/beat-link), a fork whose
+`main` follows upstream. Merge upstream changes into `plmux` (do not rebase or force-push it: released plmux versions
+refer to its commits), then move the submodules:
+
 ```bash
-scripts/update-vendor.sh   # move the submodules to the latest main and sync beatlink.version in pom.xml
+scripts/update-vendor.sh   # move the submodules to the latest commit of their branch and sync beatlink.version in pom.xml
 ./mvnw -DskipTests package -pl server -am
 git add vendor pom.xml && git commit -m "Update beat-link"
 ```

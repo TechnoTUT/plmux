@@ -1,7 +1,7 @@
 [submodule "vendor/beat-link"]
 	path = vendor/beat-link
-	url = https://github.com/deep-symmetry/beat-link.git
-	branch = main
+	url = https://github.com/TechnoTUT/beat-link.git
+	branch = plmux
 [submodule "vendor/crate-digger"]
 	path = vendor/crate-digger
 	url = https://github.com/deep-symmetry/crate-digger.git

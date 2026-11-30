@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendor/ の submodule (beat-link, crate-digger) を各リポジトリの main 最新に更新し、
+# vendor/ の submodule を .gitmodules のブランチの最新 (beat-link は TechnoTUT/beat-link の plmux、crate-digger は main) に更新し、
 # ルート pom.xml の beatlink.version を beat-link の実バージョンに合わせる。
 set -euo pipefail
 cd "$(dirname "$0")/.."
