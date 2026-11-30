@@ -1,10 +1,12 @@
 name: ci
 
 # main への push と pull request で、Web GUI の型チェック・ビルドとサーバーのテストを実行する。
+# タグのときは、イメージを公開する前のテストとして image.yml から呼び出される。
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
