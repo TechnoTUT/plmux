@@ -166,7 +166,7 @@ docker run --network host -v plmux-data:/data plmux
 | `PLMUX_HTTP_PORT` | `8080` | Port for the web GUI / API |
 | `PLMUX_DATA_DIR` | `./data` | Where the SQLite database (`plmux.db`) is stored |
 | `PLMUX_DEVICE_NAME` | `plmux` | Device name announced on the DJ Link network |
-| `PLMUX_USE_STANDARD_PLAYER_NUMBER` | `false` | Make the Virtual CDJ claim player number 1–4. Not needed for the XDJ-AZ |
+| `PLMUX_USE_STANDARD_PLAYER_NUMBER` | `false` | Make the Virtual CDJ claim player number 1–4. Whether the XDJ-AZ needs this is under investigation ([#13](https://github.com/TechnoTUT/plmux/issues/13)) |
 | `PLMUX_HISTORY_MIN_PLAY_SECONDS` | `15` | Seconds a track must play before it is logged |
 | `PLMUX_HISTORY_REQUIRE_ON_AIR` | `true` | Only count play time while the channel is On-Air (fader up). Ignored for the XDJ-AZ, which does not report On-Air |
 | `PLMUX_LINK_MODE` | `OFF` | Default Link mode on startup: `OFF` / `MONITOR` / `FOLLOW`. A startup mode chosen in the GUI's Settings tab is saved and takes precedence. The current mode can always be changed in the Link tab |
